@@ -1,0 +1,79 @@
+version: "3.9"
+
+services:
+  # Frontend - React App served by Nginx
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    container_name: astrohub-frontend
+    ports:
+      - "80:80"
+    volumes:
+      - ./Frontend/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - solar-service
+      - galaxy-service
+      - flare-service
+    restart: unless-stopped
+    networks:
+      - astrohub-net
+
+  # Solar Segmentation Service (Coronal Holes + Active Regions)
+  solar-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.solar
+    container_name: astrohub-solar
+    ports:
+      - "5001:5001"
+    environment:
+      - FLASK_ENV=production
+      - MODEL_WEIGHTS_PATH=/app/models
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./backend/models:/app/models:ro
+    restart: unless-stopped
+    networks:
+      - astrohub-net
+
+  # Galaxy Detection Service
+  galaxy-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.galaxy
+    container_name: astrohub-galaxy
+    ports:
+      - "5002:5002"
+    environment:
+      - FLASK_ENV=production
+      - MODEL_WEIGHTS_PATH=/app/models
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./backend/models:/app/models:ro
+    restart: unless-stopped
+    networks:
+      - astrohub-net
+
+  # Flare Detection Service
+  flare-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.flare
+    container_name: astrohub-flare
+    ports:
+      - "5003:5003"
+    environment:
+      - FLASK_ENV=production
+      - FLARE_DATA_PATH=/app/test_data/flare/hour_stat.csv
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./Frontend/public/test_data:/app/test_data:ro
+    restart: unless-stopped
+    networks:
+      - astrohub-net
+
+networks:
+  astrohub-net:
+    driver: bridge

@@ -1,0 +1,28 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# OpenCV/ultralytics runtime dependencies for Debian slim
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends \
+		libgl1 \
+		libglib2.0-0 \
+		libsm6 \
+		libxext6 \
+		libxrender1 \
+		libxcb1 \
+	&& rm -rf /var/lib/apt/lists/*
+
+# Copy requirements and install dependencies
+COPY requirements-galaxy.txt .
+RUN pip install --no-cache-dir -r requirements-galaxy.txt
+
+# Copy application files
+COPY galaxy_service.py .
+COPY models/ ./models/
+
+# Expose port
+EXPOSE 5002
+
+# Run the galaxy detection service
+CMD ["python", "galaxy_service.py"]

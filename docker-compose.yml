@@ -1,0 +1,45 @@
+services:
+  # Solar Segmentation Service (Coronal Holes + Active Regions)
+  solar-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.solar
+    container_name: astrohub-solar
+    ports:
+      - "5001:5001"
+    environment:
+      - FLASK_ENV=production
+      - MODEL_WEIGHTS_PATH=/app/models
+    volumes:
+      - ./backend/models:/app/models:ro
+    restart: unless-stopped
+
+  # Galaxy Detection Service
+  galaxy-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.galaxy
+    container_name: astrohub-galaxy
+    ports:
+      - "5002:5002"
+    environment:
+      - FLASK_ENV=production
+      - MODEL_WEIGHTS_PATH=/app/models
+    volumes:
+      - ./backend/models:/app/models:ro
+    restart: unless-stopped
+
+  # Flare Detection Service
+  flare-service:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.flare
+    container_name: astrohub-flare
+    ports:
+      - "5003:5003"
+    environment:
+      - FLASK_ENV=production
+      - FLARE_DATA_PATH=/app/test_data/flare/hour_stat.csv
+    volumes:
+      - ./Frontend/public/test_data:/app/test_data:ro
+    restart: unless-stopped
