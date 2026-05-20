@@ -106,6 +106,10 @@ const ModelPage = () => {
   // Check if this model has backend support
   const hasBackendSupport = model.tasktype !== null;
 
+  // --- Lifecycle: reset state when switching models/sections ---
+  // When `modelId` or `section` changes, clear local state to ensure a
+  // consistent UI (skeletons and transition states).
+  // Also load model-specific data when needed (e.g., flare dataset).
   // Reset all data and show loading skeleton when switching between models
   useEffect(() => {
     setIsLoading(true);
@@ -138,6 +142,13 @@ const ModelPage = () => {
   }, [modelId, section]);
 
   const handleRunModel = async () => {
+    // --- Run model handler ---
+    // Main handler for running model processing. Distinguishes between:
+    // - FLARE: uses local dataset, no file uploads
+    // - GALAXY: calls a dedicated galaxy API
+    // - others: sends uploaded files as requests to the backend
+    // The function updates `processingState`, `progress`, `results` and
+    // shows toast notifications for success/error.
     // Flare model - different flow (no file upload needed)
     if (model.tasktype === "FLARE") {
       if (!flareData) {
@@ -224,12 +235,16 @@ const ModelPage = () => {
       let apiResults;
 
       if (model.tasktype === "GALAXY") {
-        // Galaxy detection - simpler API call
+        // Galaxies: use a dedicated API that accepts multiple files
+        // (progress callback updates the UI progress bar).
         apiResults = await predictMultipleGalaxies(validFiles, (p) => {
           setProgress(p);
         });
       } else {
-        // Solar segmentation models
+        // Solar segmentation models: build a request object per file
+        // containing metadata expected by the backend. This keeps the
+        // frontend agnostic of the server internals — we only provide
+        // instrument/date/time/threshold along with the raw file.
         const requests = validFiles.map((file) => ({
           file: file.rawFile,
           threshold: settings.threshold,
@@ -325,6 +340,11 @@ const ModelPage = () => {
   };
 
   const renderContent = () => {
+    // --- Render content by section ---
+    // Decides which view to render based on `section` (about, api, manual, main)
+    // and `isLoading`. Shows skeletons during transitions for smooth UX.
+    // For the main section, further distinguishes FLARE/GALAXY/other models
+    // and renders corresponding components.
     // Show skeleton loading during transitions
     if (isLoading) {
       switch (section) {

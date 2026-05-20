@@ -1,4 +1,21 @@
-// Model-specific content for About and API sections
+/**
+ * modelContent
+ * -----------------
+ * Centralized content and API metadata for each model displayed on the
+ * Model page. This object is indexed by model id (1..4) and contains two
+ * main sections:
+ *  - about: { en, sk } -> human-readable texts used in the About/Manual UI
+ *    - overview: short description string
+ *    - capabilities: array of feature strings
+ *    - technicalDetails: longer technical description
+ *    - useCases: array of example use cases
+ *  - api: metadata consumed by the API docs UI (endpoint, method, tasktype,
+ *    instruments, wavelengths, inputFormat, outputFormat)
+ *
+ * The ModelPage component imports this object to render localized content
+ * and to display API examples for each model. Keep field names stable so
+ * UI components can safely access them.
+ */
 
 export const modelContent = {
   1: {
